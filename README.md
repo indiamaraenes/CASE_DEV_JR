@@ -55,6 +55,14 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
 
+### Testes
+```
+pytest
+```
+
+### Visualização (notebooks)
+Abra `notebooks/visualizacao_exemplo.ipynb` no Jupyter/VSCode. Para popular a pasta `.cache`, rode o endpoint de indicadores ou a API de dados.
+
 ### Estrutura Simplificada
 ```
 app/
