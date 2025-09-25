@@ -1,0 +1,30 @@
+services:
+  app:
+    build: .
+    container_name: trend-app
+    env_file:
+      - .env
+    depends_on:
+      - db
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./:/app
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+  db:
+    image: postgres:16
+    container_name: trend-db
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-trend}
+      POSTGRES_USER: ${POSTGRES_USER:-trend}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-trendpwd}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
+
+

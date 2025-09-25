@@ -1,0 +1,94 @@
+{
+  "info": {
+    "name": "Trend Backtester API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "b1b8a4a7-3f1f-4c1a-8c36-9a3b6d1c2025"
+  },
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8000/api/v1/health",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["api", "v1", "health"]
+        }
+      }
+    },
+    {
+      "name": "Indicators - Update",
+      "request": {
+        "method": "POST",
+        "header": [
+          {"key": "Content-Type", "value": "application/json"}
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"ticker\": \"PETR4.SA\",\n  \"start_date\": \"2021-01-01\",\n  \"end_date\": \"2022-12-31\",\n  \"interval\": \"1d\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/api/v1/data/indicators/update",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["api", "v1", "data", "indicators", "update"]
+        }
+      }
+    },
+    {
+      "name": "Backtests - Run (SMA Cross)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {"key": "Content-Type", "value": "application/json"}
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"ticker\": \"PETR4.SA\",\n  \"start_date\": \"2022-01-01\",\n  \"end_date\": \"2022-12-31\",\n  \"strategy_type\": \"sma_cross\",\n  \"strategy_params\": {\"fast\": 50, \"slow\": 200},\n  \"initial_cash\": 100000,\n  \"commission\": 0.001,\n  \"timeframe\": \"1d\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/api/v1/backtests/run",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["api", "v1", "backtests", "run"]
+        }
+      }
+    },
+    {
+      "name": "Backtests - Results by ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8000/api/v1/backtests/:id/results",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["api", "v1", "backtests", ":id", "results"],
+          "variable": [{"key": "id", "value": "1"}]
+        }
+      }
+    },
+    {
+      "name": "Backtests - List",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8000/api/v1/backtests",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["api", "v1", "backtests"]
+        }
+      }
+    }
+  ]
+}
+
+
