@@ -24,13 +24,20 @@ def main() -> int:
         print("seed:", t, r.json())
 
     print("[3/4] Update indicators...")
-    payload = {
-        "ticker": "PETR4.SA",
-        "start_date": "2021-01-01",
-        "end_date": "2024-12-31",
-        "interval": "1d",
-    }
-    r = requests.post(f"{API}/data/indicators/update", json=payload, timeout=600)
+    def try_update(ticker: str, with_dates: bool = True):
+        payload = {"ticker": ticker, "interval": "1d"}
+        if with_dates:
+            payload.update({"start_date": "2021-01-01", "end_date": "2024-12-31"})
+        r = requests.post(f"{API}/data/indicators/update", json=payload, timeout=600)
+        return r
+
+    r = try_update("PETR4.SA", with_dates=True)
+    if r.status_code == 400:
+        print("Yahoo sem dados com datas; tentando sem datas...")
+        r = try_update("PETR4.SA", with_dates=False)
+    if r.status_code == 400:
+        print("PETR4.SA sem dados; tentando AAPL...")
+        r = try_update("AAPL", with_dates=False)
     r.raise_for_status()
     print(r.json())
 
