@@ -65,3 +65,75 @@ docker-compose.yml
 - Testes e notebooks de visualização
 
 
+### Endpoints
+- `GET /api/v1/health` — Saúde do serviço e conexão com Postgres.
+- `POST /api/v1/symbols` — Cadastra um ticker.
+- `POST /api/v1/data/indicators/update` — Atualiza OHLCV e recalcula indicadores para um ticker.
+- `POST /api/v1/backtests/run` — Executa um backtest parametrizável.
+- `GET /api/v1/backtests/{id}/results` — Retorna métricas, trades e posições diárias de um backtest.
+- `GET /api/v1/backtests` — Lista backtests com paginação e filtros.
+- `POST /api/v1/ml/train` — Treina modelo simples (Logistic Regression) para prever direção.
+
+### Exemplos de uso (curl)
+```bash
+# 1) Health
+curl -s http://localhost:8000/api/v1/health
+
+# 2) Criar símbolo
+curl -s -X POST http://localhost:8000/api/v1/symbols \
+  -H "Content-Type: application/json" \
+  -d '{
+        "ticker": "PETR4.SA",
+        "name": "Petrobras PN",
+        "exchange": "B3",
+        "currency": "BRL"
+      }'
+
+# 3) Atualizar indicadores do ticker
+curl -s -X POST http://localhost:8000/api/v1/data/indicators/update \
+  -H "Content-Type: application/json" \
+  -d '{
+        "ticker": "PETR4.SA",
+        "start_date": "2021-01-01",
+        "end_date": "2024-12-31",
+        "interval": "1d",
+        "indicators": [
+          {"name": "sma", "params": {"window": 50}},
+          {"name": "sma", "params": {"window": 200}},
+          {"name": "donchian_high", "params": {"window": 20}},
+          {"name": "donchian_low", "params": {"window": 10}},
+          {"name": "momentum", "params": {"window": 60}}
+        ]
+      }'
+
+# 4) Rodar backtest (ex.: SMA 50/200)
+curl -s -X POST http://localhost:8000/api/v1/backtests/run \
+  -H "Content-Type: application/json" \
+  -d '{
+        "ticker": "PETR4.SA",
+        "start_date": "2021-01-01",
+        "end_date": "2024-12-31",
+        "strategy_type": "sma_cross",
+        "strategy_params": {"fast": 50, "slow": 200},
+        "initial_cash": 100000,
+        "commission": 0.001,
+        "timeframe": "1d"
+      }'
+
+# 5) Resultados do backtest (substitua {id})
+curl -s http://localhost:8000/api/v1/backtests/{id}/results
+
+# 6) Listar backtests (paginado)
+curl -s "http://localhost:8000/api/v1/backtests?page=1&page_size=20&ticker=PETR4.SA&strategy_type=sma_cross"
+
+# 7) Treinar modelo de ML
+curl -s -X POST http://localhost:8000/api/v1/ml/train \
+  -H "Content-Type: application/json" \
+  -d '{
+        "ticker": "PETR4.SA",
+        "start_date": "2021-01-01",
+        "end_date": "2024-12-31",
+        "lookback": 10
+      }'
+```
+
