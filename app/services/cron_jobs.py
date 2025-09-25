@@ -1,10 +1,13 @@
 from datetime import date, datetime, timedelta
+import logging
 from apscheduler.schedulers.background import BackgroundScheduler
+from apscheduler.triggers.cron import CronTrigger
 from sqlalchemy import select
 
 from app.db.session import get_session
 from app.db.models import Symbol, JobRun
 from app.services.data_service import fetch_ohlcv, upsert_prices, compute_and_store_indicators
+from app.core.config import settings
 
 
 def run_daily_indicators():
@@ -58,10 +61,23 @@ def run_health_check():
 
 
 def start_scheduler():
-    scheduler = BackgroundScheduler(timezone="UTC")
-    scheduler.add_job(run_daily_indicators, "cron", hour=0, minute=30)  # 21:30 BRT ~ 00:30 UTC (aprox)
-    scheduler.add_job(run_health_check, "interval", minutes=30)
+    logger = logging.getLogger(__name__)
+    scheduler = BackgroundScheduler(timezone=settings.cron_tz)
+    # daily indicators via CRON expression
+    try:
+        scheduler.add_job(run_daily_indicators, CronTrigger.from_crontab(settings.daily_indicators_cron, timezone=settings.cron_tz))
+    except Exception as e:
+        logger.error("invalid_cron", extra={"cron": settings.daily_indicators_cron, "error": str(e)})
+        # fallback padrão
+        scheduler.add_job(run_daily_indicators, "cron", hour=0, minute=30)
+
+    scheduler.add_job(run_health_check, "interval", minutes=settings.health_check_interval_min)
     scheduler.start()
+    logger.info("scheduler_started", extra={
+        "cron_tz": settings.cron_tz,
+        "daily_indicators_cron": settings.daily_indicators_cron,
+        "health_check_interval_min": settings.health_check_interval_min,
+    })
     return scheduler
 
 

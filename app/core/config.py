@@ -16,6 +16,11 @@ class Settings(BaseSettings):
     postgres_user: str = "trend"
     postgres_password: str = "trendpwd"
 
+    # Scheduler / Cron
+    cron_tz: str = "UTC"
+    daily_indicators_cron: str = "0 30 * * *"
+    health_check_interval_min: int = 30
+
     @property
     def database_url(self) -> str:
         return (
