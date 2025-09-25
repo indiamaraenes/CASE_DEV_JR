@@ -37,12 +37,30 @@ def _make_session() -> ReqSession:
 
 def fetch_ohlcv_yf(ticker: str, start: date | None = None, end: date | None = None, interval: str = "1d") -> pd.DataFrame:
     session = _make_session()
-    df = yf.download(ticker, start=start, end=end, interval=interval, auto_adjust=False, progress=False, session=session)
-    if df is None or df.empty:
-        return pd.DataFrame()
-    df = df.rename(columns={"Open": "open", "High": "high", "Low": "low", "Close": "close", "Volume": "volume"})
-    df.index = pd.to_datetime(df.index).date
-    return df[["open", "high", "low", "close", "volume"]]
+    candidates: list[str] = [ticker]
+    # variações comuns para B3
+    if ticker.endswith(".SA"):
+        base = ticker.replace(".SA", "")
+        candidates.extend([base + ".SA", base + ".SAO", base])
+    else:
+        candidates.append(ticker + ".SA")
+
+    intervals_try = [interval]
+    if interval != "1d":
+        intervals_try.append("1d")
+    intervals_try.extend(["1wk", "1mo"])  # se diário falhar, tentar semanal/mensal
+
+    for tk in dict.fromkeys(candidates):
+        for itv in dict.fromkeys(intervals_try):
+            try:
+                df = yf.download(tk, start=start, end=end, interval=itv, auto_adjust=False, progress=False, session=session)
+                if df is not None and not df.empty:
+                    df = df.rename(columns={"Open": "open", "High": "high", "Low": "low", "Close": "close", "Volume": "volume"})
+                    df.index = pd.to_datetime(df.index).date
+                    return df[["open", "high", "low", "close", "volume"]]
+            except Exception:
+                continue
+    return pd.DataFrame()
 
 
 def fetch_ohlcv_stooq(ticker: str, start: date | None = None, end: date | None = None) -> pd.DataFrame:
