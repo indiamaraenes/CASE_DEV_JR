@@ -25,7 +25,28 @@ docker compose up --build
 4. Documentação OpenAPI: http://localhost:8000/docs
 
 ### Variáveis (.env)
-Veja `.env.example`. Ajuste usuário/senha/DB do Postgres conforme necessário.
+Copie `env.example` para `.env` e ajuste conforme necessário:
+
+```
+APP_NAME=trend-backtester
+APP_ENV=dev
+LOG_LEVEL=INFO
+
+# API
+API_PREFIX=/api/v1
+
+# Postgres (Docker)
+POSTGRES_HOST=db
+POSTGRES_PORT=5432
+POSTGRES_DB=trend
+POSTGRES_USER=trend
+POSTGRES_PASSWORD=trendpwd
+
+# Scheduler / Cron
+CRON_TZ=UTC
+DAILY_INDICATORS_CRON=0 30 * * *
+HEALTH_CHECK_INTERVAL_MIN=30
+```
 
 ### Comandos úteis (local sem Docker)
 ```
