@@ -82,6 +82,17 @@ def fetch_ohlcv(ticker: str, start: date | None = None, end: date | None = None,
             pass
 
     df = fetch_ohlcv_yf(ticker, start, end, interval)
+    if df.empty and start is None and end is None:
+        # tentar yfinance com period=max quando não há datas, alguns tickers da B3 funcionam melhor
+        try:
+            session = _make_session()
+            alt = yf.download(ticker, period="max", interval=interval, auto_adjust=False, progress=False, session=session)
+            if alt is not None and not alt.empty:
+                alt = alt.rename(columns={"Open": "open", "High": "high", "Low": "low", "Close": "close", "Volume": "volume"})
+                alt.index = pd.to_datetime(alt.index).date
+                df = alt[["open", "high", "low", "close", "volume"]]
+        except Exception:
+            pass
     if df.empty:
         df = fetch_ohlcv_stooq(ticker, start, end)
     if not df.empty:
