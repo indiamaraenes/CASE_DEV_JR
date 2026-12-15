@@ -166,3 +166,11 @@ curl -s -X POST http://localhost:8000/api/v1/ml/train \
       }'
 ```
 
+
+## Scripts, testes e ferramentas de apoio
+
+- **Estratégias** (`app/strategies/`): `sma_cross` (cruzamento de médias móveis), `momentum` e `donchian`, além da classe base em `base.py`.
+- **Scripts** (`scripts/`): `seed_symbols.py` e `e2e_run.py`.
+- **Testes** (`tests/`): `test_backtest_service.py` e `test_data_service.py`, executados com pytest (configurado em `pytest.ini`).
+- **Notebook** (`notebooks/visualizacao_exemplo.ipynb`): exemplo de visualização dos dados.
+- **Coleção do Postman** (`postman_collection.json`): requisições prontas para testar os endpoints da API.
